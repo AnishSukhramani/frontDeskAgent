@@ -1,0 +1,10 @@
+line-length = 120
+target-version = "py312"
+src = ["agent", "backend", "evals"]
+extend-exclude = ["backend/clinic/migrations"]
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+
+[lint.isort]
+known-first-party = ["config", "connectors", "orchestration", "runtimes", "tools", "logging_setup", "local_client", "clinic"]

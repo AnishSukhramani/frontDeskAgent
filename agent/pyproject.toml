@@ -1,0 +1,32 @@
+[project]
+name = "frontdesk-agent"
+version = "0.1.0"
+description = "LiveKit front desk voice agent"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "httpx==0.28.1",
+    "livekit-agents[openai]==1.9.1",
+    "livekit-plugins-openai==1.9.1",
+    "livekit-plugins-silero==1.9.1",
+    "opentelemetry-api==1.45.3",
+    "opentelemetry-exporter-otlp-proto-http==1.45.3",
+    "opentelemetry-sdk==1.45.3",
+    "pydantic-settings==2.16.4",
+]
+
+[dependency-groups]
+dev = [
+    "psycopg[binary]==3.3.9",
+    "pytest==8.3.5",
+    "pytest-asyncio==0.25.3",
+    "pyyaml==6.0.3",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["."]
+testpaths = ["tests"]

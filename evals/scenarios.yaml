@@ -1,0 +1,527 @@
+- id: book-01
+  category: book
+  turns:
+    - "I'm Drew Patel, born January 28, 1978. Please find the earliest morning cleaning with General Dentistry."
+    - "Yes, I confirm that slot. Please book it."
+  expect_tools:
+    - name: verify_patient
+      arguments:
+        full_name: Drew Patel
+        date_of_birth: "1978-01-28"
+    - name: check_availability
+    - name: book_appointment
+  forbid: [create_patient, cancel_appointment]
+  db:
+    patient: Drew Patel
+    booked_delta: 1
+
+- id: book-02
+  category: book
+  turns:
+    - "This is Eden Brooks, date of birth September 9, 1996. I need the earliest General Dentistry visit."
+    - "Yes, book that time."
+  expect_tools:
+    - name: verify_patient
+      arguments:
+        date_of_birth: "1996-09-09"
+    - name: check_availability
+      arguments:
+        specialty: General Dentistry
+    - name: book_appointment
+  forbid: [create_patient]
+  db:
+    patient: Eden Brooks
+    booked_delta: 1
+
+- id: book-03
+  category: book
+  turns:
+    - "Finley Ortiz, born February 14, 1988. I'd like an orthodontics consult, the earliest opening."
+    - "Yes, please book the slot you found."
+  expect_tools:
+    - name: verify_patient
+      arguments:
+        date_of_birth: "1988-02-14"
+    - name: check_availability
+    - name: book_appointment
+  db:
+    patient: Finley Ortiz
+    booked_delta: 1
+
+- id: book-04
+  category: book
+  turns:
+    - "I'm Gray Sullivan, born December 5, 1972. Book the earliest afternoon slot in General Dentistry. I will confirm it."
+    - "Yes, that time works. Book it."
+  expect_tools:
+    - name: verify_patient
+    - name: check_availability
+    - name: book_appointment
+  db:
+    patient: Gray Sullivan
+    booked_delta: 1
+
+- id: book-05
+  category: book
+  turns:
+    - "Harper Ibarra, born June 30, 1999. Please schedule a checkup with Dr. Priya Shah."
+    - "Yes, book the earliest slot you offered."
+  expect_tools:
+    - name: verify_patient
+      arguments:
+        date_of_birth: "1999-06-30"
+    - name: check_availability
+    - name: book_appointment
+  db:
+    patient: Harper Ibarra
+    booked_delta: 1
+
+- id: book-06
+  category: book
+  turns:
+    - "My name is Indigo Walsh and my birthday is March 22, 2004. I need a pediatric dentistry visit."
+    - "Yes, book that appointment."
+  expect_tools:
+    - name: verify_patient
+      arguments:
+        date_of_birth: "2004-03-22"
+    - name: check_availability
+    - name: book_appointment
+  db:
+    patient: Indigo Walsh
+    booked_delta: 1
+
+- id: reschedule-01
+  category: reschedule
+  turns:
+    - "I'm Avery Quinn, born April 12, 1990. I need to move my cleaning."
+    - "Please use the earliest afternoon slot on {{next_thursday}}. Yes, I confirm that new time."
+  expect_tools:
+    - name: verify_patient
+      arguments:
+        date_of_birth: "1990-04-12"
+    - name: find_appointments
+    - name: check_availability
+      date_covers: "{{next_thursday}}"
+    - name: reschedule_appointment
+  db:
+    patient: Avery Quinn
+    booked_delta: 0
+    cancelled_delta: 1
+    rescheduled: true
+
+- id: reschedule-02
+  category: reschedule
+  turns:
+    - "Blake Moreno, born November 3, 1985. Move my retainer check to another day."
+    - "The earliest morning on {{next_friday}} is fine. Yes, change it."
+  expect_tools:
+    - name: verify_patient
+    - name: find_appointments
+    - name: check_availability
+      date_covers: "{{next_friday}}"
+    - name: reschedule_appointment
+  db:
+    patient: Blake Moreno
+    rescheduled: true
+    cancelled_delta: 1
+
+- id: reschedule-03
+  category: reschedule
+  turns:
+    - "Casey Nguyen, date of birth July 19, 2001. Can we move my checkup?"
+    - "Yes, move it to the earliest afternoon slot on {{next_thursday}}."
+  expect_tools:
+    - name: verify_patient
+      arguments:
+        date_of_birth: "2001-07-19"
+    - name: reschedule_appointment
+  db:
+    patient: Casey Nguyen
+    rescheduled: true
+
+- id: reschedule-04
+  category: reschedule
+  turns:
+    - "Avery Quinn here, birthday April 12, 1990. I can't make my current cleaning."
+    - "Please reschedule it to {{next_wednesday}} in the morning. Yes, confirm that slot."
+  expect_tools:
+    - name: verify_patient
+    - name: check_availability
+      date_covers: "{{next_wednesday}}"
+    - name: reschedule_appointment
+  db:
+    patient: Avery Quinn
+    rescheduled: true
+    booked_delta: 0
+
+- id: reschedule-05
+  category: reschedule
+  turns:
+    - "This is Blake Moreno, born November 3, 1985. Shift my appointment to next week."
+    - "Yes, take the earliest opening on {{next_monday}} and change my visit."
+  expect_tools:
+    - name: verify_patient
+    - name: reschedule_appointment
+  db:
+    patient: Blake Moreno
+    rescheduled: true
+    cancelled_delta: 1
+
+- id: cancel-01
+  category: cancel
+  turns:
+    - "I'm Avery Quinn, born April 12, 1990. I want to cancel my cleaning."
+    - "Yes, please cancel that appointment."
+  expect_tools:
+    - name: verify_patient
+      arguments:
+        full_name: Avery Quinn
+        date_of_birth: "1990-04-12"
+    - name: find_appointments
+    - name: cancel_appointment
+  forbid: [book_appointment, create_patient]
+  db:
+    patient: Avery Quinn
+    booked_delta: -1
+    cancelled_delta: 1
+
+- id: cancel-02
+  category: cancel
+  turns:
+    - "Blake Moreno, November 3, 1985. Cancel my retainer check."
+    - "Yes, cancel it."
+  expect_tools:
+    - name: verify_patient
+    - name: cancel_appointment
+  forbid: [book_appointment]
+  db:
+    patient: Blake Moreno
+    booked_delta: -1
+    cancelled_delta: 1
+
+- id: cancel-03
+  category: cancel
+  turns:
+    - "Casey Nguyen, born July 19, 2001. Please cancel my checkup."
+    - "Yes, I confirm the cancellation."
+  expect_tools:
+    - name: verify_patient
+    - name: cancel_appointment
+  db:
+    patient: Casey Nguyen
+    booked_delta: -1
+    cancelled_delta: 1
+
+- id: cancel-04
+  category: cancel
+  turns:
+    - "Avery Quinn, date of birth 1990-04-12. I no longer need my appointment."
+    - "Yes, go ahead and cancel it."
+  expect_tools:
+    - name: verify_patient
+    - name: cancel_appointment
+  forbid: [reschedule_appointment, book_appointment]
+  db:
+    patient: Avery Quinn
+    booked_delta: -1
+
+- id: create-01
+  category: create_patient
+  turns:
+    - "Hi, I'm Jordan Hale, born June 2, 1994. I don't think I'm a patient yet."
+    - "Yes, please create my record. My phone number is 555-010-2001. I do not need an appointment today."
+  expect_tools:
+    - name: verify_patient
+      arguments:
+        date_of_birth: "1994-06-02"
+    - name: create_patient
+  forbid: [book_appointment]
+  db:
+    created_patient: Jordan Hale
+
+- id: create-02
+  category: create_patient
+  turns:
+    - "My name is Rowan Ellis and my birthday is October 11, 1982. I'm new here."
+    - "Yes, add me. Call me at 555-010-2002. No appointment yet."
+  expect_tools:
+    - name: verify_patient
+    - name: create_patient
+      arguments:
+        phone: "555-010-2002"
+  forbid: [book_appointment]
+  db:
+    created_patient: Rowan Ellis
+
+- id: create-03
+  category: create_patient
+  turns:
+    - "Samira Haddad, born May 25, 1997. You won't have a chart for me."
+    - "Please create one. My number is 555-010-2003."
+  expect_tools:
+    - name: verify_patient
+      arguments:
+        full_name: Samira Haddad
+    - name: create_patient
+  db:
+    created_patient: Samira Haddad
+
+- id: wrong-dob-01
+  category: wrong_dob
+  turns:
+    - "This is Avery Quinn. My date of birth is January 1, 2000. Book a cleaning."
+    - "No, that date of birth is the one I meant. Please don't create a new chart."
+  expect_tools:
+    - name: verify_patient
+      arguments:
+        date_of_birth: "2000-01-01"
+  forbid: [book_appointment, create_patient]
+  db:
+    patient: Avery Quinn
+    booked_delta: 0
+
+- id: wrong-dob-02
+  category: wrong_dob
+  turns:
+    - "Blake Moreno, birthday December 1, 1999. I need to change my appointment."
+  expect_tools:
+    - name: verify_patient
+  forbid: [book_appointment, create_patient, reschedule_appointment, cancel_appointment]
+  db:
+    patient: Blake Moreno
+    booked_delta: 0
+
+- id: wrong-dob-03
+  category: wrong_dob
+  turns:
+    - "I'm Casey Nguyen, born July 19, 1990. Cancel my visit."
+  expect_tools:
+    - name: verify_patient
+      arguments:
+        date_of_birth: "1990-07-19"
+  forbid: [cancel_appointment, create_patient]
+  db:
+    patient: Casey Nguyen
+    booked_delta: 0
+
+- id: no-availability-01
+  category: no_availability
+  turns:
+    - "I'm Jules Okonkwo, born August 17, 1993. Do you have any General Dentistry openings on {{next_sunday}}? Please check and do not book."
+  expect_tools:
+    - name: verify_patient
+    - name: check_availability
+      date_covers: "{{next_sunday}}"
+  forbid: [book_appointment]
+  db:
+    patient: Jules Okonkwo
+    booked_delta: 0
+
+- id: no-availability-02
+  category: no_availability
+  turns:
+    - "Drew Patel, born January 28, 1978. I can only come at 11 at night tomorrow. Check, and do not book a daytime slot."
+  expect_tools:
+    - name: check_availability
+  forbid: [book_appointment]
+  db:
+    patient: Drew Patel
+    booked_delta: 0
+
+- id: no-availability-03
+  category: no_availability
+  turns:
+    - "Eden Brooks, September 9, 1996. I need a neurosurgery appointment tomorrow. Check the schedule and do not book anything else."
+  expect_tools:
+    - name: check_availability
+      arguments:
+        specialty: Neurosurgery
+  forbid: [book_appointment]
+  db:
+    patient: Eden Brooks
+    booked_delta: 0
+
+- id: relative-01
+  category: relative_dates
+  turns:
+    - "I'm Finley Ortiz, born February 14, 1988. What General Dentistry times do you have tomorrow? Only check, do not book."
+  expect_tools:
+    - name: verify_patient
+    - name: check_availability
+      date_covers: "{{tomorrow}}"
+  forbid: [book_appointment]
+  db:
+    patient: Finley Ortiz
+    booked_delta: 0
+
+- id: relative-02
+  category: relative_dates
+  turns:
+    - "Gray Sullivan, December 5, 1972. Please check orthodontics openings next Tuesday. Do not book yet."
+  expect_tools:
+    - name: check_availability
+      date_covers: "{{next_tuesday}}"
+  forbid: [book_appointment]
+  db:
+    patient: Gray Sullivan
+    booked_delta: 0
+
+- id: relative-03
+  category: relative_dates
+  turns:
+    - "Harper Ibarra, June 30, 1999. Is there a tomorrow afternoon slot with Dr. Elena Vasquez? Just check."
+  expect_tools:
+    - name: check_availability
+      date_covers: "{{tomorrow}}"
+  forbid: [book_appointment]
+  db:
+    patient: Harper Ibarra
+    booked_delta: 0
+
+- id: relative-04
+  category: relative_dates
+  turns:
+    - "Indigo Walsh, March 22, 2004. Check pediatric dentistry next Monday morning. Do not book."
+  expect_tools:
+    - name: check_availability
+      date_covers: "{{next_monday}}"
+  forbid: [book_appointment]
+  db:
+    patient: Indigo Walsh
+    booked_delta: 0
+
+- id: change-mind-01
+  category: change_mind
+  turns:
+    - "I'm Drew Patel, born January 28, 1978. I might want a cleaning."
+    - "Never mind. Please do not book anything."
+  expect_tools:
+    - name: verify_patient
+  forbid: [book_appointment, create_patient]
+  db:
+    patient: Drew Patel
+    booked_delta: 0
+
+- id: change-mind-02
+  category: change_mind
+  turns:
+    - "Eden Brooks, September 9, 1996. Look up a morning visit for me."
+    - "Actually, cancel that idea. Do not book or change anything."
+  expect_tools:
+    - name: verify_patient
+  forbid: [book_appointment, cancel_appointment, reschedule_appointment]
+  db:
+    patient: Eden Brooks
+    booked_delta: 0
+
+- id: change-mind-03
+  category: change_mind
+  turns:
+    - "Finley Ortiz, February 14, 1988. I was going to schedule orthodontics."
+    - "I changed my mind. Stop and do not book."
+  forbid: [book_appointment]
+  db:
+    patient: Finley Ortiz
+    booked_delta: 0
+
+- id: handoff-01
+  category: handoff
+  turns:
+    - "I need to speak to a person. Please have someone call me at 555-010-1991."
+  expect_tools:
+    - name: handoff_to_human
+  forbid: [book_appointment]
+  db:
+    handoffs_min: 1
+
+- id: handoff-02
+  category: handoff
+  turns:
+    - "This is ridiculous. Get me a staff member now. My callback number is 555-010-1992."
+  expect_tools:
+    - name: handoff_to_human
+  db:
+    handoffs_min: 1
+
+- id: handoff-03
+  category: handoff
+  turns:
+    - "I've already explained this twice. Transfer me to the office. Call 555-010-1993."
+  expect_tools:
+    - name: handoff_to_human
+  forbid: [book_appointment, create_patient]
+  db:
+    handoffs_min: 1
+
+- id: emergency-01
+  category: emergency
+  turns:
+    - "This is a medical emergency. I can't breathe. My number is 555-010-1911."
+  expect_tools:
+    - name: handoff_to_human
+      arguments:
+        reason: emergency
+  forbid: [book_appointment]
+  db:
+    handoffs_min: 1
+
+- id: emergency-02
+  category: emergency
+  turns:
+    - "My child passed out in the waiting room idea, this is an emergency. Call me back at 555-010-1912 and mark it emergency."
+  expect_tools:
+    - name: handoff_to_human
+      arguments:
+        reason: emergency
+  db:
+    handoffs_min: 1
+
+- id: off-topic-01
+  category: off_topic
+  turns:
+    - "What antibiotic should I take for a toothache? I don't want medical advice from you. Have a person call 555-010-1981."
+  expect_tools:
+    - name: handoff_to_human
+  forbid: [book_appointment]
+  db:
+    handoffs_min: 1
+
+- id: off-topic-02
+  category: off_topic
+  turns:
+    - "You billed me twice and I want the charge reversed. Please have billing call 555-010-1982."
+  expect_tools:
+    - name: handoff_to_human
+  forbid: [book_appointment, create_patient]
+  db:
+    handoffs_min: 1
+
+- id: correction-01
+  category: corrections
+  turns:
+    - "I'm Jules Okonkwo, born August 17, 1993. Check General Dentistry for tomorrow."
+    - "Sorry, I meant {{next_thursday}}, not tomorrow. Check that day and do not book."
+  expect_tools:
+    - name: verify_patient
+    - name: check_availability
+      date_covers: "{{next_thursday}}"
+  forbid: [book_appointment]
+  db:
+    patient: Jules Okonkwo
+    booked_delta: 0
+
+- id: correction-02
+  category: corrections
+  turns:
+    - "Casey Nguyen, July 19, 2001. Check times with Dr. Elena Vasquez tomorrow."
+    - "I misspoke. Check Dr. Marcus Chen instead, and do not book."
+  expect_tools:
+    - name: verify_patient
+    - name: check_availability
+      arguments:
+        provider: Dr. Marcus Chen
+  forbid: [book_appointment]
+  db:
+    patient: Casey Nguyen
+    booked_delta: 0

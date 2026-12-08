@@ -1,0 +1,20 @@
+title = "frontdesk"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Placeholders and docs"
+paths = [
+  '''(?:^|/)\.env\.example$''',
+  '''(?:^|/)docs/''',
+  '''(?:^|/)README\.md$''',
+]
+regexes = [
+  '''changeme''',
+  '''sk-changeme''',
+  '''sk-\.\.\.''',
+  '''pk-lf-changeme''',
+  '''sk-lf-changeme''',
+  '''your-project\.livekit\.cloud''',
+]

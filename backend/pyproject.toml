@@ -1,0 +1,26 @@
+[project]
+name = "frontdesk-backend"
+version = "0.1.0"
+description = "Django API for the FrontDesk clinic demo"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "django==5.2.18",
+    "djangorestframework==3.18.3",
+    "gunicorn==23.0.0",
+    "psycopg[binary]==3.3.9",
+    "whitenoise==6.12.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==8.3.5",
+    "pytest-django==4.10.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.test_settings"
+pythonpath = ["."]
+testpaths = ["clinic/tests"]
