@@ -29,17 +29,23 @@ TOOLS = [
 ]
 
 
+def greeting_instruction(name: str) -> str:
+    return (
+        f"Greet the caller naturally as {name} from the clinic front desk, "
+        f"for example: thanks for calling, this is {name}, how can I help? One short sentence."
+    )
+
+
 class FrontDeskAgent(Agent):
-    def __init__(self, instructions: str) -> None:
+    def __init__(self, instructions: str, receptionist_name: str) -> None:
         super().__init__(instructions=instructions, tools=TOOLS)
+        self.receptionist_name = receptionist_name
 
     async def on_enter(self) -> None:
         if os.environ.get("FRONTDESK_SKIP_GREETING") == "1":
             return
         try:
-            handle = self.session.generate_reply(
-                instructions="Greet the caller as the clinic front desk and ask how you can help. One short sentence."
-            )
+            handle = self.session.generate_reply(instructions=greeting_instruction(self.receptionist_name))
             await handle
             error = handle.exception() if hasattr(handle, "exception") else None
             if error is not None:

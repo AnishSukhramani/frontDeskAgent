@@ -11,6 +11,8 @@ ENV_BY_FIELD = {
     "gpt_live_model": "GPT_LIVE_MODEL",
     "gpt_live_voice": "GPT_LIVE_VOICE",
     "gpt_live_backend_model": "GPT_LIVE_BACKEND_MODEL",
+    "gpt_live_service_tier": "GPT_LIVE_SERVICE_TIER",
+    "receptionist_name": "RECEPTIONIST_NAME",
     "runtime": "RUNTIME",
     "langfuse_public_key": "LANGFUSE_PUBLIC_KEY",
     "langfuse_secret_key": "LANGFUSE_SECRET_KEY",
@@ -32,6 +34,8 @@ class Settings(BaseSettings):
     gpt_live_model: str
     gpt_live_voice: str
     gpt_live_backend_model: str = "gpt-5.6-luna"
+    gpt_live_service_tier: str = ""
+    receptionist_name: str = "Maya"
     runtime: str
     langfuse_public_key: SecretStr = SecretStr("")
     langfuse_secret_key: SecretStr = SecretStr("")

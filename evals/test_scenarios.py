@@ -28,7 +28,7 @@ async def test_scenario(scenario, fresh) -> None:
     os.environ["OPENAI_API_KEY"] = fresh["api_key"]
     prepared = _prepare(scenario, fresh["timezone"])
     before = _snapshot(fresh["env"])
-    prompt = load_prompt(fresh["clinic_name"], fresh["timezone"])
+    prompt = load_prompt(fresh["clinic_name"], fresh["timezone"], "Maya")
     api = ClinicApi(fresh["base_url"], fresh["token"])
     state = CallState(session_id=f"eval-{prepared['id']}", api=api)
     llm = build_text_model(fresh["model"], fresh["api_key"])
@@ -36,7 +36,7 @@ async def test_scenario(scenario, fresh) -> None:
     try:
         await on_start(state)
         async with AgentSession(llm=llm, userdata=state, max_tool_steps=8) as session:
-            await session.start(FrontDeskAgent(prompt.combined))
+            await session.start(FrontDeskAgent(prompt.combined, "Maya"))
             for turn in prepared["turns"]:
                 result = await session.run(user_input=turn)
                 calls.extend(_function_calls(result.events))

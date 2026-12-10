@@ -3,18 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Maple Grove Front Desk</title>
+  <title>The AI Front Desk</title>
   <style>
     :root {
-      color-scheme: light;
-      --ink: #1c1915;
-      --muted: #6d645b;
-      --paper: #f6f1e8;
-      --card: #fffdf8;
-      --line: #e4d9c8;
-      --accent: #2f5d50;
-      --accent-ink: #f7f4ee;
-      --live: #9a3b2f;
+      color-scheme: dark;
+      --bg: #101010;
+      --green: #3dcc18;
+      --green-deep: #127806;
+      --green-hot: #8dff45;
+      --gray: #8e8e8e;
+      --white: #f4f4f4;
+      --body: #c8c8c8;
     }
     * { box-sizing: border-box; }
     body {
@@ -22,70 +21,201 @@
       min-height: 100vh;
       display: grid;
       place-items: center;
-      background: var(--paper);
-      color: var(--ink);
-      font-family: "Iowan Old Style", Palatino, Georgia, serif;
+      background: var(--bg);
+      color: var(--white);
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
     }
     main {
-      width: min(24rem, calc(100% - 2rem));
-      padding: 2rem 1.5rem 1.75rem;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 1.25rem;
+      width: min(40rem, calc(100% - 2rem));
+    }
+    .eyebrow, .stage-label {
+      margin: 0;
+      color: var(--gray);
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    .stage {
+      margin-top: 1.1rem;
+      padding: 1.6rem 1.25rem 1.35rem;
+      border-radius: 1.7rem;
+      background:
+        radial-gradient(120% 90% at 50% 0%, #67e33a 0%, var(--green) 42%, var(--green-deep) 100%);
       text-align: center;
     }
-    p { margin: 0; }
-    .eyebrow {
-      font-family: "Avenir Next", "Segoe UI", sans-serif;
-      font-size: 0.72rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--muted);
+    .stage-label { color: #12300a; }
+    .orb-wrap {
+      position: relative;
+      width: 11.5rem;
+      height: 11.5rem;
+      margin: 1.35rem auto 1.1rem;
+    }
+    .orb {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      border: 0;
+      border-radius: 46% 54% 48% 52%;
+      background: transparent;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .orb:focus-visible {
+      outline: 2px solid var(--white);
+      outline-offset: 6px;
+    }
+    .orb:disabled { cursor: wait; }
+    .glass {
+      position: absolute;
+      inset: 8%;
+      overflow: hidden;
+      border-radius: 46% 54% 50% 50%;
+      background:
+        radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.72), transparent 28%),
+        radial-gradient(circle at 70% 78%, rgba(0, 40, 0, 0.28), transparent 36%),
+        linear-gradient(160deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.05) 42%, rgba(0, 0, 0, 0.18));
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.45),
+        inset 0 -18px 30px rgba(0, 50, 0, 0.18),
+        0 18px 30px rgba(0, 0, 0, 0.18);
+      backdrop-filter: blur(2px);
+    }
+    .blob {
+      position: absolute;
+      width: 70%;
+      height: 70%;
+      border-radius: 50%;
+      filter: blur(10px);
+      opacity: 0.55;
+      mix-blend-mode: screen;
+    }
+    .b1 { background: rgba(255, 255, 255, 0.55); top: 8%; left: 6%; }
+    .b2 { background: rgba(190, 255, 120, 0.45); right: 0; bottom: 8%; }
+    .b3 { background: rgba(0, 80, 20, 0.35); left: 22%; bottom: 0; mix-blend-mode: multiply; }
+    .shine {
+      position: absolute;
+      width: 46%;
+      height: 28%;
+      top: 12%;
+      left: 16%;
+      border-radius: 50%;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0));
+      transform: rotate(-18deg);
+    }
+    .mic-icon {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: #111;
+    }
+    .mic-icon svg { width: 2.4rem; height: 2.4rem; }
+    .stage[data-state="connecting"] .glass,
+    .stage[data-state="listening"] .glass,
+    .stage[data-state="speaking"] .glass {
+      animation: morph 5.5s ease-in-out infinite;
+    }
+    .stage[data-state="listening"] .b1 { animation: drift 7s ease-in-out infinite; }
+    .stage[data-state="listening"] .b2 { animation: drift 8s ease-in-out infinite reverse; }
+    .stage[data-state="speaking"] .glass { animation-duration: 2.4s; }
+    .stage[data-state="speaking"] .b1 { animation: swirl 2.2s ease-in-out infinite; }
+    .stage[data-state="speaking"] .b2 { animation: swirl 2.8s ease-in-out infinite reverse; }
+    .stage[data-state="speaking"] .b3 { animation: swell 1.6s ease-in-out infinite; }
+    .stage[data-state="speaking"] .orb-wrap { animation: bob 1.8s ease-in-out infinite; }
+    #status {
+      min-height: 2.5rem;
+      margin: 0.85rem 0 0;
+      color: #14320c;
+      font-size: 0.95rem;
+      line-height: 1.35;
+    }
+    .copy { margin-top: 1.35rem; }
+    .kicker {
+      margin: 0;
+      color: var(--gray);
+      font-size: clamp(1.5rem, 4vw, 2rem);
+      font-weight: 560;
+      letter-spacing: -0.03em;
     }
     h1 {
-      margin: 0.4rem 0 0.75rem;
-      font-size: 1.8rem;
-      font-weight: 560;
+      margin: 0.1rem 0 0;
+      font-size: clamp(2rem, 6vw, 2.8rem);
+      font-weight: 680;
+      letter-spacing: -0.04em;
     }
-    #status {
-      min-height: 2.6rem;
-      color: var(--muted);
-      font-family: "Avenir Next", "Segoe UI", sans-serif;
-      font-size: 0.95rem;
-      line-height: 1.4;
+    @keyframes morph {
+      0%, 100% { border-radius: 46% 54% 48% 52%; }
+      50% { border-radius: 58% 42% 55% 45%; }
     }
-    button {
-      margin-top: 1.25rem;
-      width: 7.5rem;
-      height: 7.5rem;
-      border: 0;
-      border-radius: 999px;
-      background: var(--accent);
-      color: var(--accent-ink);
-      font-family: "Avenir Next", "Segoe UI", sans-serif;
-      font-size: 0.95rem;
-      cursor: pointer;
+    @keyframes drift {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(12%, -10%) scale(1.15); }
     }
-    button[data-live="true"] { background: var(--live); }
-    button:disabled { cursor: wait; opacity: 0.7; }
+    @keyframes swirl {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(22%, 8%) scale(1.25); }
+      66% { transform: translate(-8%, 18%) scale(0.85); }
+    }
+    @keyframes swell {
+      0%, 100% { transform: scale(0.9); opacity: 0.35; }
+      50% { transform: scale(1.35); opacity: 0.7; }
+    }
+    @keyframes bob {
+      0%, 100% { transform: translateY(0) rotate(-1deg); }
+      50% { transform: translateY(-6px) rotate(2deg); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .glass, .blob, .orb-wrap { animation: none !important; }
+    }
   </style>
 </head>
 <body>
   <main>
-    <p class="eyebrow">Maple Grove Family Dental</p>
-    <h1>Front desk</h1>
-    <p id="status">Press the button and allow the microphone.</p>
-    <button id="mic" type="button">Call</button>
+    <p class="eyebrow">Open source · Voice AI agent</p>
+    <section class="stage" id="stage" data-state="idle">
+      <p class="stage-label">Speech-to-speech · Interruptible · Traced</p>
+      <div class="orb-wrap">
+        <button id="mic" class="orb" type="button" aria-pressed="false" aria-label="Call the front desk">
+          <span class="glass" aria-hidden="true">
+            <span class="blob b1"></span>
+            <span class="blob b2"></span>
+            <span class="blob b3"></span>
+            <span class="shine"></span>
+            <span class="mic-icon">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3z"/>
+                <path d="M17 11a1 1 0 1 0-2 0 3 3 0 1 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-3.1A5 5 0 0 0 17 11z"/>
+              </svg>
+            </span>
+          </span>
+        </button>
+      </div>
+      <p class="stage-label">Books · Reschedules · Cancels · Hands off</p>
+      <p id="status">Press the glass to call, then allow the microphone.</p>
+    </section>
+    <div class="copy">
+      <p class="kicker">Never Miss a Call</p>
+      <h1>The AI Front Desk</h1>
+    </div>
   </main>
   <script type="module">
     import { Room, RoomEvent } from "https://cdn.jsdelivr.net/npm/livekit-client@2.15.7/+esm";
 
+    const stage = document.querySelector("#stage");
     const button = document.querySelector("#mic");
     const status = document.querySelector("#status");
     let room = null;
 
     function setStatus(text) {
       status.textContent = text;
+    }
+
+    function setState(state) {
+      stage.dataset.state = state;
+      const live = state === "listening" || state === "speaking" || state === "connecting";
+      button.setAttribute("aria-pressed", live ? "true" : "false");
+      button.setAttribute("aria-label", live ? "Hang up" : "Call the front desk");
     }
 
     function attachAudio(track) {
@@ -99,11 +229,22 @@
       document.querySelectorAll("[data-agent-audio]").forEach((element) => element.remove());
     }
 
+    function watchSpeech() {
+      room.on(RoomEvent.ActiveSpeakersChanged, (speakers) => {
+        if (!room) return;
+        const agentTalking = speakers.some((speaker) => !speaker.isLocal);
+        setState(agentTalking ? "speaking" : "listening");
+        setStatus(agentTalking ? "Maya is talking." : "Listening.");
+      });
+    }
+
     async function startCall() {
       button.disabled = true;
+      setState("connecting");
       setStatus("Opening a room…");
       const response = await fetch("/session", { method: "POST" });
       if (!response.ok) {
+        setState("idle");
         setStatus("The call page could not open a room.");
         button.disabled = false;
         return;
@@ -116,16 +257,15 @@
       room.on(RoomEvent.Disconnected, () => {
         clearAudio();
         room = null;
-        button.dataset.live = "false";
-        button.textContent = "Call";
+        setState("idle");
         button.disabled = false;
         setStatus("Call ended.");
       });
+      watchSpeech();
       await room.connect(session.url, session.token);
       await room.startAudio();
       await room.localParticipant.setMicrophoneEnabled(true);
-      button.dataset.live = "true";
-      button.textContent = "Hang up";
+      setState("listening");
       button.disabled = false;
       setStatus("Connected. The front desk should join in a moment.");
     }
@@ -136,8 +276,7 @@
       room = null;
       if (current) await current.disconnect();
       clearAudio();
-      button.dataset.live = "false";
-      button.textContent = "Call";
+      setState("idle");
       button.disabled = false;
       setStatus("Call ended.");
     }
@@ -145,6 +284,7 @@
     button.addEventListener("click", () => {
       if (room) hangUp().catch(() => setStatus("Could not hang up."));
       else startCall().catch(() => {
+        setState("idle");
         setStatus("The microphone or the room connection failed.");
         button.disabled = false;
       });

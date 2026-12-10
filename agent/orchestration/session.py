@@ -23,7 +23,11 @@ async def entrypoint(ctx: JobContext) -> None:
     configure_logging()
     settings = load_settings()
     session_id = _session_id(ctx)
-    prompt = load_prompt(settings.clinic_name, settings.clinic_timezone)
+    prompt = load_prompt(
+        settings.clinic_name,
+        settings.clinic_timezone,
+        settings.receptionist_name,
+    )
     runtime = build_runtime(settings, prompt.backend)
     try:
         call_trace = setup_call_trace(settings, session_id)
@@ -55,4 +59,7 @@ async def entrypoint(ctx: JobContext) -> None:
         await api.aclose()
 
     ctx.add_shutdown_callback(shutdown)
-    await session.start(room=ctx.room, agent=FrontDeskAgent(prompt.voice))
+    await session.start(
+        room=ctx.room,
+        agent=FrontDeskAgent(prompt.voice, settings.receptionist_name),
+    )
